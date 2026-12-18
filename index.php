@@ -106,7 +106,6 @@ function requirePerson(array $db): string {
     return $id;
 }
 function processPost(): void {
-    global $config;
     if (!hash_equals($_SESSION['csrf'], input('csrf'))) throw new DomainException('Die Sitzung ist abgelaufen. Bitte versuche es erneut.');
     $action = input('action');
     if ($action === 'logout') {
@@ -117,42 +116,34 @@ function processPost(): void {
         return;
     }
     if ($action === 'login') {
-        $mode = input('mode');
-        if (!in_array($mode, ['login','register'], true)) throw new DomainException('Bitte wähle eine Anmeldeart.');
         $name = clean(input('name'));
         $pin = input('pin');
-        $code = input('access_code');
         if (length($name) < 2 || length($name) > 40 || !preg_match('/^[\p{L}\p{N} .\'-]+$/u', $name)) {
             throw new DomainException('Bitte gib einen Namen mit 2 bis 40 Zeichen ein.');
         }
         if (!preg_match('/^[0-9]{4,12}$/D', $pin)) throw new DomainException('Die persönliche PIN muss aus 4 bis 12 Ziffern bestehen.');
-        if ($config['access_code'] !== '' && !hash_equals((string)$config['access_code'], $code)) {
-            throw new DomainException('Der gemeinsame Einladungscode ist nicht korrekt.');
-        }
         $attempts = array_values(array_filter($_SESSION['login_attempts'] ?? [], fn($t) => is_int($t) && $t > time()-300));
         if (count($attempts) >= 8) throw new DomainException('Zu viele Versuche. Bitte warte einige Minuten.');
         $attempts[] = time();
         $_SESSION['login_attempts'] = $attempts;
-        $id = storage(function(array &$db) use ($name, $pin, $mode): string {
+        [$id, $registered] = storage(function(array &$db) use ($name, $pin): array {
             foreach ($db['people'] as $id => $person) {
                 if (canonical($person['name']) === canonical($name)) {
-                    if ($mode === 'register') throw new DomainException('Dieser Name ist bereits vergeben. Melde dich mit deiner PIN an oder verwende einen eindeutigen Namen.');
-                    if (!password_verify($pin, $person['pin_hash'])) throw new DomainException('Name oder PIN ist nicht korrekt.');
-                    return $id;
+                    if (!password_verify($pin, $person['pin_hash'])) throw new DomainException('Dieser Name ist bereits registriert. Bitte gib deine persönliche PIN ein oder verwende einen eindeutigen Namen.');
+                    return [$id, false];
                 }
             }
-            if ($mode === 'login') throw new DomainException('Name oder PIN ist nicht korrekt.');
-            if (phase() === 'results') throw new DomainException('Die Abstimmung ist beendet. Neue Anmeldungen sind nicht mehr möglich.');
+            if (phase() === 'results') throw new DomainException('Dieser Name ist nicht registriert. Die Abstimmung ist beendet; nur bestehende Teilnehmer können sich anmelden.');
             if (count($db['people']) >= 200) throw new DomainException('Die maximale Teilnehmerzahl ist erreicht.');
             $id = bin2hex(random_bytes(16));
             $db['people'][$id] = ['name' => $name, 'pin_hash' => password_hash($pin, PASSWORD_DEFAULT)];
-            return $id;
+            return [$id, true];
         }, true);
         session_regenerate_id(true);
         $_SESSION['person'] = $id;
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         unset($_SESSION['login_attempts']);
-        flash('Willkommen, ' . $name . '!');
+        flash($registered ? 'Du bist registriert. Willkommen, ' . $name . '!' : 'Willkommen zurück, ' . $name . '!');
         return;
     }
     if ($action === 'add') {
@@ -303,16 +294,15 @@ $deadline = $stage[2];
       <div class="auth-intro">
         <p class="eyebrow">Ein Platz am Tisch</p>
         <h2>Schön, dass du dabei bist!</h2>
-        <p>Mel­de dich mit deinem Namen und deiner persönlichen PIN an. So bleiben deine Vorschläge und Stimmen dir zugeordnet – auch wenn du später von einem anderen Gerät teilnimmst.</p>
+        <p><?= $current === 'results' ? 'Gib deinen Namen und deine persönliche PIN ein, um das Ergebnis zu sehen.' : 'Gib deinen Namen und deine selbst gewählte PIN ein. Beim ersten Besuch wirst du automatisch registriert. Wenn du bereits teilgenommen hast, nutze genau denselben Namen und dieselbe PIN.' ?></p>
         <div class="auth-details"><span>3 Gänge</span><span>1 Stimme je Gang</span><span>Gemeinsames Ergebnis</span></div>
       </div>
       <form method="post" class="auth-form">
         <?=token()?><input type="hidden" name="action" value="login">
-        <label for="name">Dein Name</label><input id="name" name="name" autocomplete="username" placeholder="Vorname" maxlength="40" required>
+        <label for="name">Dein Name</label><input id="name" name="name" autocomplete="username" placeholder="Vorname (bei Bedarf Nachname)" minlength="2" maxlength="40" required>
         <label for="pin">Persönliche PIN</label><input type="password" id="pin" name="pin" autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" placeholder="4–12 Ziffern" required>
-        <?php if ($config['access_code'] !== ''): ?><label for="access-code">Gemeinsamer Einladungscode</label><input type="password" id="access-code" name="access_code" autocomplete="off" required><?php endif; ?>
-        <button class="button primary wide" name="mode" value="login">Anmelden</button>
-        <?php if ($current !== 'results'): ?><button class="button outline wide" name="mode" value="register">Erstmals teilnehmen</button><small>Beim ersten Mal wählst du selbst eine PIN. Merk sie dir für die Abstimmung.</small><?php endif; ?>
+        <button class="button primary wide" type="submit"><?=$current === 'results' ? 'Ergebnis ansehen' : 'Teilnehmen'?></button>
+        <?php if ($current !== 'results'): ?><small>Wähle beim ersten Mal deine eigene PIN (4–12 Ziffern) und merk sie dir für die Abstimmung.</small><?php endif; ?>
       </form>
     </section>
   <?php else: ?>
