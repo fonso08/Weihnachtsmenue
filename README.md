@@ -6,8 +6,8 @@ Mobilfreundliche, deutschsprachige Abstimmung für Vorspeise, Hauptgericht und N
 
 | Phase | Zeitraum (Europe/Berlin / MEZ) |
 | --- | --- |
-| Vorschläge | bis Samstag, 19.12.2026, 15:00 Uhr |
-| Abstimmung | ab Samstag, 19.12.2026, 15:00 Uhr bis Montag, 21.12.2026, 10:00 Uhr |
+| Vorschläge | bis Sonntag, 20.12.2026, 16:00 Uhr |
+| Abstimmung | ab Sonntag, 20.12.2026, 16:00 Uhr bis Montag, 21.12.2026, 10:00 Uhr |
 | Ergebnis | ab Montag, 21.12.2026, 10:00 Uhr |
 
 * Ein gemeinsamer Zugang: Name und persönliche PIN (4–12 Ziffern) eingeben und **Mitmachen** wählen. Ein neuer Name wird automatisch registriert; bei einem bestehenden Namen wird die PIN geprüft. Für weitere Besuche genau denselben Namen und dieselbe PIN verwenden. Keine E-Mail und kein Einladungscode erforderlich.
@@ -31,7 +31,7 @@ Die Anwendung ist eine kleine Abstimmung für eine vertraute Gruppe. Jede Person
 
 ## Konfiguration und Sicherung
 
-Standardfristen stehen in `config.example.php`. Zum Ändern der Fristen oder des Datenpfades ausschließlich die lokale `config.php` verwenden. Die Laufzeitdatei `private-data/state.php` (oder die Datei im konfigurierten Datenverzeichnis) sichern und bei Updates **nicht überschreiben oder löschen**. Aktive Stimmen und Vorschläge werden dort gemeinsam und mit Dateisperre gespeichert.
+Standardfristen stehen in `config.example.php`. Wenn du bereits eine eigene `config.php` verwendest, stelle dort die neue Vorschlagsfrist auf `2026-12-20 16:00:00` – diese Datei überschreibt die Standardwerte. Zum Ändern der Fristen oder des Datenpfades ausschließlich die lokale `config.php` verwenden. Die Laufzeitdatei `private-data/state.php` (oder die Datei im konfigurierten Datenverzeichnis) sichern und bei Updates **nicht überschreiben oder löschen**. Aktive Stimmen und Vorschläge werden dort gemeinsam und mit Dateisperre gespeichert.
 
 ## Manuelle Funktionsprüfung
 

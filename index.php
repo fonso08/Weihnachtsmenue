@@ -222,7 +222,7 @@ $personId = $_SESSION['person'] ?? '';
 $person = $db['people'][$personId] ?? null;
 $current = phase();
 $stage = [
-    'proposals' => ['Her mit euren Ideen!', 'Was würdet ihr gerne zu Weihnachten essen?', $proposalDeadline],
+    'proposals' => ['Her mit euren Ideen!', 'Sammelt eure Ideen für Vorspeise, Hauptgericht und Nachtisch.', $proposalDeadline],
     'voting' => ['Jetzt wird abgestimmt!', 'Such dir für jeden Gang deinen Lieblingsvorschlag aus.', $votingDeadline],
     'results' => ['Wir haben abgestimmt!', 'Schaut mal, was bei uns besonders gut ankommt.', null],
 ][$current];
@@ -262,9 +262,8 @@ $deadline = $stage[2];
       <?php if ($person): ?><form method="post" class="logout"><?=token()?><input type="hidden" name="action" value="logout"><span><?=h($person['name'])?></span><button type="submit" class="button subtle">Abmelden</button></form><?php endif; ?>
     </div>
     <div class="hero-copy">
-      <p class="eyebrow">Zusammen genießen</p>
       <h1>Unser<br class="mobile-break"> Weihnachtsmenü<span>.</span></h1>
-      <p>Was wollen wir dieses Weihnachten Leckeres essen? Lasst uns zusammen ein Menü aussuchen, auf das wir alle Lust haben!</p>
+      <p>Was würdet ihr gerne zu Weihnachten essen?</p>
     </div>
     <div class="phase-panel">
       <div>
