@@ -1,0 +1,3 @@
+config.php
+private-data/*
+!private-data/.htaccess
