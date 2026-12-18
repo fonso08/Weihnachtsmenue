@@ -10,7 +10,7 @@ if (deadlineEl) {
   function tick() {
     const milliseconds = end - (serverStart + performance.now() - localStart);
     if (milliseconds <= 0) {
-      output.textContent = 'Phase wechselt …';
+      output.textContent = 'Gleich geht’s weiter …';
       if (!refreshed) {
         refreshed = true;
         window.setTimeout(() => location.reload(), 1200);

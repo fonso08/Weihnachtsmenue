@@ -7,9 +7,9 @@ if (is_file(__DIR__ . '/config.php')) {
     $config = array_replace($config, require __DIR__ . '/config.php');
 }
 const COURSES = [
-    'starter' => ['Vorspeise', 'Der festliche Auftakt'],
-    'main' => ['Hauptgericht', 'Das Herzstück des Menüs'],
-    'dessert' => ['Nachtisch', 'Der süße Abschluss'],
+    'starter' => ['Vorspeise', 'Etwas Leckeres zum Start'],
+    'main' => ['Hauptgericht', 'Das große Schlemmen'],
+    'dessert' => ['Nachtisch', 'Etwas Süßes zum Schluss'],
 ];
 const DATA_HEADER = "<?php exit; ?>\n";
 $proposalDeadline = new DateTimeImmutable($config['proposal_deadline']);
@@ -102,39 +102,39 @@ function storage(callable $fn, bool $write = false): mixed {
 }
 function requirePerson(array $db): string {
     $id = $_SESSION['person'] ?? '';
-    if (!isset($db['people'][$id])) throw new DomainException('Bitte melde dich erneut an.');
+    if (!isset($db['people'][$id])) throw new DomainException('Melde dich bitte noch einmal mit deinem Namen und deiner PIN an.');
     return $id;
 }
 function processPost(): void {
-    if (!hash_equals($_SESSION['csrf'], input('csrf'))) throw new DomainException('Die Sitzung ist abgelaufen. Bitte versuche es erneut.');
+    if (!hash_equals($_SESSION['csrf'], input('csrf'))) throw new DomainException('Deine Sitzung ist abgelaufen. Probier es bitte noch einmal.');
     $action = input('action');
     if ($action === 'logout') {
         unset($_SESSION['person']);
         session_regenerate_id(true);
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
-        flash('Du wurdest abgemeldet.');
+        flash('Bis bald! Du bist jetzt abgemeldet.');
         return;
     }
     if ($action === 'login') {
         $name = clean(input('name'));
         $pin = input('pin');
         if (length($name) < 2 || length($name) > 40 || !preg_match('/^[\p{L}\p{N} .\'-]+$/u', $name)) {
-            throw new DomainException('Bitte gib einen Namen mit 2 bis 40 Zeichen ein.');
+            throw new DomainException('Gib bitte einen Namen mit 2 bis 40 Zeichen ein.');
         }
-        if (!preg_match('/^[0-9]{4,12}$/D', $pin)) throw new DomainException('Die persönliche PIN muss aus 4 bis 12 Ziffern bestehen.');
+        if (!preg_match('/^[0-9]{4,12}$/D', $pin)) throw new DomainException('Wähle bitte eine PIN mit 4 bis 12 Ziffern.');
         $attempts = array_values(array_filter($_SESSION['login_attempts'] ?? [], fn($t) => is_int($t) && $t > time()-300));
-        if (count($attempts) >= 8) throw new DomainException('Zu viele Versuche. Bitte warte einige Minuten.');
+        if (count($attempts) >= 8) throw new DomainException('Das waren gerade zu viele Anmeldeversuche. Warte bitte ein paar Minuten.');
         $attempts[] = time();
         $_SESSION['login_attempts'] = $attempts;
         [$id, $registered] = storage(function(array &$db) use ($name, $pin): array {
             foreach ($db['people'] as $id => $person) {
                 if (canonical($person['name']) === canonical($name)) {
-                    if (!password_verify($pin, $person['pin_hash'])) throw new DomainException('Dieser Name ist bereits registriert. Bitte gib deine persönliche PIN ein oder verwende einen eindeutigen Namen.');
+                    if (!password_verify($pin, $person['pin_hash'])) throw new DomainException('Der Name ist schon vergeben. Nutze bitte deine bisherige PIN. Falls jemand anders denselben Namen hat, ergänze deinen Nachnamen.');
                     return [$id, false];
                 }
             }
-            if (phase() === 'results') throw new DomainException('Dieser Name ist nicht registriert. Die Abstimmung ist beendet; nur bestehende Teilnehmer können sich anmelden.');
-            if (count($db['people']) >= 200) throw new DomainException('Die maximale Teilnehmerzahl ist erreicht.');
+            if (phase() === 'results') throw new DomainException('Die Abstimmung ist schon vorbei. Falls du mitgemacht hast, nutze bitte deinen bisherigen Namen und deine PIN.');
+            if (count($db['people']) >= 200) throw new DomainException('Alle 200 Plätze sind schon vergeben.');
             $id = bin2hex(random_bytes(16));
             $db['people'][$id] = ['name' => $name, 'pin_hash' => password_hash($pin, PASSWORD_DEFAULT)];
             return [$id, true];
@@ -143,40 +143,40 @@ function processPost(): void {
         $_SESSION['person'] = $id;
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         unset($_SESSION['login_attempts']);
-        flash($registered ? 'Du bist registriert. Willkommen, ' . $name . '!' : 'Willkommen zurück, ' . $name . '!');
+        flash($registered ? 'Schön, dass du mitmachst, ' . $name . '!' : 'Schön, dass du wieder da bist, ' . $name . '!');
         return;
     }
     if ($action === 'add') {
         $course = input('course');
         $title = clean(input('title'));
         $notes = clean(input('notes'));
-        if (!isset(COURSES[$course])) throw new DomainException('Ungültiger Gang.');
-        if (length($title) < 2 || length($title) > 100) throw new DomainException('Das Gericht muss 2 bis 100 Zeichen lang sein.');
-        if (length($notes) > 240) throw new DomainException('Die Beschreibung darf höchstens 240 Zeichen haben.');
+        if (!isset(COURSES[$course])) throw new DomainException('Bitte wähle einen der drei Gänge aus.');
+        if (length($title) < 2 || length($title) > 100) throw new DomainException('Gib deinem Gericht bitte einen Namen mit 2 bis 100 Zeichen.');
+        if (length($notes) > 240) throw new DomainException('Deine Notiz ist etwas zu lang (maximal 240 Zeichen).');
         storage(function(array &$db) use ($course,$title,$notes): void {
             $person = requirePerson($db);
-            if (phase() !== 'proposals') throw new DomainException('Die Vorschlagsphase ist beendet.');
-            if (count($db['proposals']) >= 300) throw new DomainException('Die maximale Vorschlagszahl ist erreicht.');
+            if (phase() !== 'proposals') throw new DomainException('Die Zeit für neue Ideen ist vorbei.');
+            if (count($db['proposals']) >= 300) throw new DomainException('Wir haben schon 300 Ideen gesammelt.');
             foreach ($db['proposals'] as $item) {
                 if ($item['course'] === $course && canonical($item['title']) === canonical($title)) {
-                    throw new DomainException('Dieses Gericht wurde für diesen Gang bereits vorgeschlagen.');
+                    throw new DomainException('Diese leckere Idee steht schon auf der Liste!');
                 }
             }
             $id = bin2hex(random_bytes(12));
             $db['proposals'][$id] = ['course'=> $course, 'title'=>$title, 'notes'=>$notes, 'author'=>$person];
         }, true);
-        flash('Dein Vorschlag wurde gespeichert.');
+        flash('Danke! Deine Idee steht jetzt auf der Liste.');
         return;
     }
     if ($action === 'delete') {
         $id = input('proposal_id');
         storage(function(array &$db) use ($id): void {
             $person = requirePerson($db);
-            if (phase() !== 'proposals') throw new DomainException('Die Vorschlagsphase ist beendet.');
-            if (!isset($db['proposals'][$id]) || $db['proposals'][$id]['author'] !== $person) throw new DomainException('Du kannst nur eigene Vorschläge entfernen.');
+            if (phase() !== 'proposals') throw new DomainException('Die Zeit für neue Ideen ist vorbei.');
+            if (!isset($db['proposals'][$id]) || $db['proposals'][$id]['author'] !== $person) throw new DomainException('Du kannst nur deine eigenen Ideen von der Liste nehmen.');
             unset($db['proposals'][$id]);
         }, true);
-        flash('Dein Vorschlag wurde entfernt.');
+        flash('Deine Idee wurde wieder von der Liste genommen.');
         return;
     }
     if ($action === 'vote') {
@@ -184,19 +184,19 @@ function processPost(): void {
         foreach (COURSES as $course => $label) $choices[$course] = input('vote_' . $course);
         storage(function(array &$db) use ($choices): void {
             $person = requirePerson($db);
-            if (phase() !== 'voting') throw new DomainException('Die Abstimmungsphase ist nicht geöffnet.');
+            if (phase() !== 'voting') throw new DomainException('Du kannst gerade nicht abstimmen. Schau bitte auf die Zeiten oben.');
             foreach ($choices as $course => $id) {
                 if ($id === '') continue;
                 if (!isset($db['proposals'][$id]) || $db['proposals'][$id]['course'] !== $course) {
-                    throw new DomainException('Ein ausgewählter Vorschlag ist ungültig. Bitte aktualisiere die Seite.');
+                    throw new DomainException('Eine deiner ausgewählten Ideen ist nicht verfügbar. Lade bitte die Seite neu.');
                 }
             }
             $db['votes'][$person] = $choices;
         }, true);
-        flash('Deine Stimmen wurden gespeichert. Bis zum Ende kannst du deine Wahl ändern.');
+        flash('Alles gespeichert! Wenn du es dir anders überlegst, kannst du deine Wahl bis zum Ende ändern.');
         return;
     }
-    throw new DomainException('Unbekannte Aktion.');
+    throw new DomainException('Das hat leider nicht geklappt. Versuch es bitte noch einmal.');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -206,7 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash($e->getMessage(), 'error');
     } catch (Throwable $e) {
         error_log('Weihnachtsmenue: ' . $e->getMessage());
-        flash('Das Speichern hat nicht funktioniert. Bitte versuche es später erneut.', 'error');
+        flash('Das Speichern hat leider nicht geklappt. Versuch es bitte später noch einmal.', 'error');
     }
     redirect();
 }
@@ -216,15 +216,15 @@ try {
 } catch (Throwable $e) {
     error_log('Weihnachtsmenue: ' . $e->getMessage());
     http_response_code(503);
-    exit('Die Abstimmung ist vorübergehend nicht verfügbar. Bitte prüfe die Schreibrechte des Datenverzeichnisses.');
+    exit('Die Menü-Abstimmung ist gerade nicht erreichbar. Probier es bitte später noch einmal. Falls das Problem bleibt, prüfe bitte die Schreibrechte des Datenverzeichnisses.');
 }
 $personId = $_SESSION['person'] ?? '';
 $person = $db['people'][$personId] ?? null;
 $current = phase();
 $stage = [
-    'proposals' => ['Vorschlagsphase', 'Sammelt eure Ideen für alle drei Gänge.', $proposalDeadline],
-    'voting' => ['Abstimmungsphase', 'Wählt je Gang euren Favoriten.', $votingDeadline],
-    'results' => ['Das Ergebnis steht fest', 'Hier seht ihr die Auswertung eurer Weihnachtsmenü-Wahl.', null],
+    'proposals' => ['Her mit euren Ideen!', 'Was würdet ihr gerne zu Weihnachten essen?', $proposalDeadline],
+    'voting' => ['Jetzt wird abgestimmt!', 'Such dir für jeden Gang deinen Lieblingsvorschlag aus.', $votingDeadline],
+    'results' => ['Wir haben abgestimmt!', 'Schaut mal, was bei uns besonders gut ankommt.', null],
 ][$current];
 $notice = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -262,9 +262,9 @@ $deadline = $stage[2];
       <?php if ($person): ?><form method="post" class="logout"><?=token()?><input type="hidden" name="action" value="logout"><span><?=h($person['name'])?></span><button type="submit" class="button subtle">Abmelden</button></form><?php endif; ?>
     </div>
     <div class="hero-copy">
-      <p class="eyebrow">Gemeinsam entscheiden</p>
+      <p class="eyebrow">Zusammen genießen</p>
       <h1>Unser<br class="mobile-break"> Weihnachtsmenü<span>.</span></h1>
-      <p>Was kommt dieses Weihnachten auf den Tisch? Sammeln wir Ideen und wählen gemeinsam unsere Favoriten.</p>
+      <p>Was wollen wir dieses Weihnachten Leckeres essen? Lasst uns zusammen ein Menü aussuchen, auf das wir alle Lust haben!</p>
     </div>
     <div class="phase-panel">
       <div>
@@ -273,7 +273,7 @@ $deadline = $stage[2];
       </div>
       <?php if ($deadline): ?>
       <div class="deadline" data-deadline="<?=h($deadline->getTimestamp())?>" data-server-time="<?=time()?>">
-        <span>Endet am <?=h($deadline->format('d.m.'))?> um <?=h($deadline->format('H:i'))?> Uhr</span>
+        <span>Zeit bis <?=h($deadline->format('d.m.'))?> um <?=h($deadline->format('H:i'))?> Uhr</span>
         <strong id="remaining" aria-live="off">MEZ</strong>
       </div>
       <?php endif; ?>
@@ -282,7 +282,7 @@ $deadline = $stage[2];
 </header>
 <main class="shell">
   <nav class="timeline" aria-label="Zeitplan der Abstimmung">
-    <div class="step <?=$current === 'proposals' ? 'active' : 'complete'?>"><span class="step-circle"><?=$current === 'proposals' ? '1' : '✓'?></span><div><strong>Vorschläge</strong><small>Bis <?=h($proposalDeadline->format('d.m. · H:i'))?> Uhr</small></div></div>
+    <div class="step <?=$current === 'proposals' ? 'active' : 'complete'?>"><span class="step-circle"><?=$current === 'proposals' ? '1' : '✓'?></span><div><strong>Ideen sammeln</strong><small>Bis <?=h($proposalDeadline->format('d.m. · H:i'))?> Uhr</small></div></div>
     <div class="step <?=$current === 'voting' ? 'active' : ($current === 'results' ? 'complete' : '')?>"><span class="step-circle"><?=$current === 'results' ? '✓' : '2'?></span><div><strong>Abstimmen</strong><small>Bis <?=h($votingDeadline->format('d.m. · H:i'))?> Uhr</small></div></div>
     <div class="step <?=$current === 'results' ? 'active' : ''?>"><span class="step-circle">3</span><div><strong>Ergebnis</strong><small>Ab <?=h($votingDeadline->format('d.m. · H:i'))?> Uhr</small></div></div>
   </nav>
@@ -292,23 +292,23 @@ $deadline = $stage[2];
   <?php if (!$person): ?>
     <section class="auth-card">
       <div class="auth-intro">
-        <p class="eyebrow">Ein Platz am Tisch</p>
+        <p class="eyebrow">Mach mit!</p>
         <h2>Schön, dass du dabei bist!</h2>
-        <p><?= $current === 'results' ? 'Gib deinen Namen und deine persönliche PIN ein, um das Ergebnis zu sehen.' : 'Gib deinen Namen und deine selbst gewählte PIN ein. Beim ersten Besuch wirst du automatisch registriert. Wenn du bereits teilgenommen hast, nutze genau denselben Namen und dieselbe PIN.' ?></p>
-        <div class="auth-details"><span>3 Gänge</span><span>1 Stimme je Gang</span><span>Gemeinsames Ergebnis</span></div>
+        <p><?= $current === 'results' ? 'Neugierig, was bei uns auf den Tisch kommt? Melde dich mit deinem Namen und deiner PIN an.' : 'Einfach deinen Namen und eine selbst gewählte PIN eingeben – schon bist du dabei! Warst du schon mal hier? Dann nimm denselben Namen und dieselbe PIN.' ?></p>
+        <div class="auth-details"><span>3 Gänge</span><span>1 Stimme je Gang</span><span>Unser Menü</span></div>
       </div>
       <form method="post" class="auth-form">
         <?=token()?><input type="hidden" name="action" value="login">
-        <label for="name">Dein Name</label><input id="name" name="name" autocomplete="username" placeholder="Vorname (bei Bedarf Nachname)" minlength="2" maxlength="40" required>
-        <label for="pin">Persönliche PIN</label><input type="password" id="pin" name="pin" autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" placeholder="4–12 Ziffern" required>
-        <button class="button primary wide" type="submit"><?=$current === 'results' ? 'Ergebnis ansehen' : 'Teilnehmen'?></button>
-        <?php if ($current !== 'results'): ?><small>Wähle beim ersten Mal deine eigene PIN (4–12 Ziffern) und merk sie dir für die Abstimmung.</small><?php endif; ?>
+        <label for="name">Dein Name</label><input id="name" name="name" autocomplete="username" placeholder="Dein Vorname" minlength="2" maxlength="40" required>
+        <label for="pin">Deine PIN</label><input type="password" id="pin" name="pin" autocomplete="current-password" inputmode="numeric" pattern="[0-9]{4,12}" minlength="4" maxlength="12" placeholder="4–12 Ziffern" required>
+        <button class="button primary wide" type="submit"><?=$current === 'results' ? 'Ergebnis ansehen' : 'Mitmachen'?></button>
+        <?php if ($current !== 'results'): ?><small>Such dir beim ersten Mal 4 bis 12 Ziffern aus. Merk dir deine PIN für später.</small><?php endif; ?>
       </form>
     </section>
   <?php else: ?>
     <section class="section-title">
-      <div><h2><?=$current === 'proposals' ? 'Eure Menüideen' : ($current === 'voting' ? 'Deine Favoriten' : 'Unser Wahlergebnis')?></h2>
-      <p><?=$current === 'proposals' ? 'Du kannst mehrere Gerichte für jeden Gang vorschlagen.' : ($current === 'voting' ? 'Wähle einen Vorschlag pro Gang und speichere deine Stimmen.' : 'Die Vorschläge mit den meisten Stimmen gewinnen je Gang.')?></p></div>
+      <div><h2><?=$current === 'proposals' ? 'Was gibt’s Leckeres?' : ($current === 'voting' ? 'Deine Favoriten' : 'Unsere Lieblingsgerichte')?></h2>
+      <p><?=$current === 'proposals' ? 'Schreib auf, was du gerne essen würdest. Mehrere Ideen pro Gang sind willkommen!' : ($current === 'voting' ? 'Worauf hast du am meisten Lust? Wähle je Gang einen Favoriten und speichere deine Wahl.' : 'Hier siehst du, für welche Leckereien wir gestimmt haben.')?></p></div>
       <span class="counter"><?=count($db['proposals'])?> Vorschlag<?=count($db['proposals']) === 1 ? '' : 'e'?></span>
     </section>
     <?php if ($current === 'voting'): ?><form method="post" id="ballot"><?=token()?><input type="hidden" name="action" value="vote"><?php endif; ?>
@@ -329,12 +329,12 @@ $deadline = $stage[2];
         <div><h3><?=h($label)?></h3><p><?=h($tagline)?></p></div>
       </header>
       <div class="course-body">
-      <?php if (!$items): ?><p class="empty"><?=$current === 'proposals' ? 'Noch keine Ideen – mach den ersten Vorschlag!' : 'Es wurde kein Vorschlag eingereicht.'?></p><?php endif; ?>
+      <?php if (!$items): ?><p class="empty"><?=$current === 'proposals' ? 'Hier fehlt noch eine leckere Idee. Leg los!' : 'Für diesen Gang haben wir keine Ideen gesammelt.'?></p><?php endif; ?>
       <?php if ($current === 'results' && $items): ?>
         <div class="winner">
-          <span><?=count($winners) > 1 ? 'Gleichstand' : (count($winners) === 1 ? 'Gewinner' : 'Keine Stimmen')?></span>
+          <span><?=count($winners) > 1 ? 'Gleichstand' : (count($winners) === 1 ? 'Unser Favorit' : 'Keine Stimmen')?></span>
           <?php foreach ($winners as $id): ?><strong><?=h($items[$id]['title'])?></strong><?php endforeach; ?>
-          <?php if (!$winners): ?><p>Für diesen Gang wurde keine Stimme abgegeben.</p><?php endif; ?>
+          <?php if (!$winners): ?><p>Hier hat niemand abgestimmt.</p><?php endif; ?>
         </div>
       <?php endif; ?>
       <?php foreach ($items as $id => $item): ?>
@@ -350,24 +350,24 @@ $deadline = $stage[2];
       <?php if ($current === 'proposals'): ?>
         <form class="add-form" method="post">
           <?=token()?><input type="hidden" name="action" value="add"><input type="hidden" name="course" value="<?=h($course)?>">
-          <label for="<?=h($course)?>-title">Dein Vorschlag</label><input id="<?=h($course)?>-title" name="title" maxlength="100" required placeholder="Name des Gerichts">
-          <label for="<?=h($course)?>-notes">Notiz <small>(optional)</small></label><textarea id="<?=h($course)?>-notes" name="notes" maxlength="240" rows="2" placeholder="Zum Beispiel vegan, Zutaten oder Beilage"></textarea>
-          <button type="submit" class="button primary wide">Vorschlag hinzufügen</button>
+          <label for="<?=h($course)?>-title">Deine Idee</label><input id="<?=h($course)?>-title" name="title" maxlength="100" required placeholder="Was würdest du gerne essen?">
+          <label for="<?=h($course)?>-notes">Noch etwas dazu? <small>(freiwillig)</small></label><textarea id="<?=h($course)?>-notes" name="notes" maxlength="240" rows="2" placeholder="Zum Beispiel vegan oder mit leckerer Beilage"></textarea>
+          <button type="submit" class="button primary wide">Idee hinzufügen</button>
         </form>
       <?php elseif ($current === 'voting'): ?>
-        <label class="choice abstain"><input type="radio" name="vote_<?=h($course)?>" value="" <?=empty($ownVotes[$course]) ? 'checked' : ''?>> <span>Keine Stimme</span></label>
+        <label class="choice abstain"><input type="radio" name="vote_<?=h($course)?>" value="" <?=empty($ownVotes[$course]) ? 'checked' : ''?>> <span>Ich enthalte mich</span></label>
       <?php endif; ?>
       </div>
     </article>
     <?php endforeach; ?>
     </div>
     <?php if ($current === 'voting'): ?>
-      <div class="save-panel"><div><strong><?=isset($db['votes'][$personId]) ? 'Deine Stimmen sind bereits gespeichert.' : 'Noch nicht abgestimmt.'?></strong><p>Du kannst deine Auswahl bis zum Ende der Abstimmung ändern. Die Ergebnisse sind erst danach sichtbar.</p></div><button class="button primary" type="submit">Stimmen speichern</button></div>
+      <div class="save-panel"><div><strong><?=isset($db['votes'][$personId]) ? 'Deine Wahl ist schon gespeichert!' : 'Welche Gerichte sollen es werden?'?></strong><p>Du kannst dich bis zum Ende der Abstimmung noch umentscheiden. Das Ergebnis bleibt bis dahin geheim.</p></div><button class="button primary" type="submit">Meine Wahl speichern</button></div>
       </form>
     <?php endif; ?>
-    <?php if ($current === 'results'): ?><p class="result-footer">Bei Gleichstand entscheidet ihr gemeinsam. Abgestimmt haben <?=count(array_filter($db['votes'], fn($vote) => count(array_filter($vote, fn($id) => $id !== '')) > 0))?> Personen.</p><?php endif; ?>
+    <?php if ($current === 'results'): ?><p class="result-footer">Sollte es einen Gleichstand geben, entscheiden wir gemeinsam. Mitgemacht haben <?=count(array_filter($db['votes'], fn($vote) => count(array_filter($vote, fn($id) => $id !== '')) > 0))?> Personen.</p><?php endif; ?>
   <?php endif; ?>
 </main>
-<footer class="shell footer"><span>Unser Weihnachtsmenü 2026</span><span>Alle Fristen in deutscher Ortszeit</span></footer>
+<footer class="shell footer"><span>Unser Weihnachtsmenü 2026</span><span>Alle Zeiten nach deutscher Ortszeit</span></footer>
 </body>
 </html>
