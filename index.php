@@ -222,7 +222,7 @@ $personId = $_SESSION['person'] ?? '';
 $person = $db['people'][$personId] ?? null;
 $current = phase();
 $stage = [
-    'proposals' => ['Her mit euren Ideen!', 'Sammelt eure Ideen für Vorspeise, Hauptgericht und Nachtisch.', $proposalDeadline],
+    'proposals' => ['Her mit euren Ideen!', '', $proposalDeadline],
     'voting' => ['Jetzt wird abgestimmt!', 'Such dir für jeden Gang deinen Lieblingsvorschlag aus.', $votingDeadline],
     'results' => ['Wir haben abgestimmt!', 'Schaut mal, was bei uns besonders gut ankommt.', null],
 ][$current];
@@ -268,7 +268,7 @@ $deadline = $stage[2];
     <div class="phase-panel">
       <div>
         <span class="phase"><span class="dot"></span><?=h($stage[0])?></span>
-        <p><?=h($stage[1])?></p>
+        <?php if ($stage[1] !== ''): ?><p><?=h($stage[1])?></p><?php endif; ?>
       </div>
       <?php if ($deadline): ?>
       <div class="deadline" data-deadline="<?=h($deadline->getTimestamp())?>" data-server-time="<?=time()?>">
@@ -306,8 +306,8 @@ $deadline = $stage[2];
     </section>
   <?php else: ?>
     <section class="section-title">
-      <div><h2><?=$current === 'proposals' ? 'Was gibt’s Leckeres?' : ($current === 'voting' ? 'Deine Favoriten' : 'Unsere Lieblingsgerichte')?></h2>
-      <p><?=$current === 'proposals' ? 'Schreib auf, was du gerne essen würdest. Mehrere Ideen pro Gang sind willkommen!' : ($current === 'voting' ? 'Worauf hast du am meisten Lust? Wähle je Gang einen Favoriten und speichere deine Wahl.' : 'Hier siehst du, für welche Leckereien wir gestimmt haben.')?></p></div>
+      <div><h2><?=$current === 'proposals' ? 'Schreib auf, was du gerne essen würdest.' : ($current === 'voting' ? 'Deine Favoriten' : 'Unsere Lieblingsgerichte')?></h2>
+      <p><?=$current === 'proposals' ? 'Mehrere Ideen pro Gang sind willkommen!' : ($current === 'voting' ? 'Worauf hast du am meisten Lust? Wähle je Gang einen Favoriten und speichere deine Wahl.' : 'Hier siehst du, für welche Leckereien wir gestimmt haben.')?></p></div>
       <span class="counter"><?=count($db['proposals'])?> Vorschlag<?=count($db['proposals']) === 1 ? '' : 'e'?></span>
     </section>
     <?php if ($current === 'voting'): ?><form method="post" id="ballot"><?=token()?><input type="hidden" name="action" value="vote"><?php endif; ?>
