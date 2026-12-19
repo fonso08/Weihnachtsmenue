@@ -53,12 +53,13 @@ h1 span {color:var(--gold)}
 .section-title h2,.auth-intro h2 {font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(2rem,4vw,2.55rem);letter-spacing:-.025em;margin-bottom:8px;line-height:1.2}
 .section-title p,.auth-intro p {line-height:1.55;color:var(--muted);margin:0}
 .counter {white-space:nowrap;padding:8px 13px;border:1px solid #d6dfd3;border-radius:999px;font-size:14px;color:var(--pine)}
-.course-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.course-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
 .course-card {background:var(--card);border:1px solid var(--line);border-top:3px solid #bca47c;border-radius:18px;overflow:hidden;box-shadow:0 5px 22px #193e3207}
 .course-heading {padding:22px 19px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#fdfbf7}
 .course-icon {display:grid;place-items:center;border-radius:13px;width:59px;height:59px;background:#e6eee6;color:var(--pine);flex:none}
 .course-card:nth-child(2) .course-icon {background:#f5eadd;color:#9a6434}
-.course-card:nth-child(3) .course-icon {background:#f7e8e4;color:#9c4a49}
+.course-card:nth-child(3) .course-icon {background:#f1eee0;color:#7c7045}
+.course-card:nth-child(4) .course-icon {background:#f7e8e4;color:#9c4a49}
 .course-heading h3 {font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;font-weight:400;line-height:1.15;margin:0 0 4px}
 .course-heading p {font-size:14px;line-height:1.35;color:var(--muted);margin:0}
 .course-body {padding:20px}
@@ -74,7 +75,7 @@ h1 span {color:var(--gold)}
 .add-form {display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:19px;margin-top:8px}
 label:not(.choice) {font-size:14px;font-weight:650}
 label small {font-weight:400;color:var(--muted)}
-input:not([type=hidden]):not([type=radio]),textarea {color:var(--ink);border:1px solid #cdd7cb;background:#fff;border-radius:9px;padding:12px;min-width:0;width:100%;font-size:16px;line-height:1.35}
+input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea {color:var(--ink);border:1px solid #cdd7cb;background:#fff;border-radius:9px;padding:12px;min-width:0;width:100%;font-size:16px;line-height:1.35}
 textarea {resize:vertical;min-height:70px}
 input:focus,textarea:focus,button:focus-visible {outline:3px solid #c8a05c;outline-offset:2px}
 .button {padding:12px 17px;border-radius:9px;border:1px solid transparent;font-size:15px;font-weight:700;line-height:1.35;min-height:46px;display:inline-flex;justify-content:center;align-items:center;text-align:center}
@@ -97,7 +98,8 @@ input:focus,textarea:focus,button:focus-visible {outline:3px solid #c8a05c;outli
 .auth-form small {font-size:14px;color:var(--muted);line-height:1.45}
 .choice {display:flex;gap:12px;align-items:start;border:1px solid #e1e6dd;border-radius:12px;padding:15px;margin-bottom:10px;cursor:pointer;line-height:1.4;overflow-wrap:anywhere}
 .choice:has(input:checked) {background:#eff6ee;border-color:var(--pine);box-shadow:0 0 0 1px var(--pine)}
-input[type=radio] {accent-color:var(--pine);width:20px;height:20px;flex:none;margin:1px 0 0}
+input[type=radio],input[type=checkbox] {accent-color:var(--pine);width:20px;height:20px;flex:none;margin:1px 0 0}
+.choice:has(input:disabled) {opacity:.55;cursor:not-allowed}
 .choice span {min-width:0}
 .choice small {display:block;color:var(--muted);font-size:14px;margin-top:4px}
 .choice.abstain {color:var(--muted);margin-bottom:0}
@@ -106,6 +108,7 @@ input[type=radio] {accent-color:var(--pine);width:20px;height:20px;flex:none;mar
 .save-panel .button {white-space:nowrap}
 .winner {background:#edf3e9;border:1px solid #d5e3d1;color:var(--pine);border-radius:11px;padding:15px;margin-bottom:17px}
 .winner span {display:block;text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:750;margin-bottom:5px}
+.winner span:not(:first-child) {margin-top:14px}
 .winner strong {display:block;font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;font-weight:400;overflow-wrap:anywhere}
 .winner p {font-size:15px;margin:0;line-height:1.45}
 .result-line {margin-bottom:17px;overflow-wrap:anywhere}
@@ -117,6 +120,10 @@ progress::-webkit-progress-value {background:var(--pine);border-radius:8px}
 progress::-moz-progress-bar {background:var(--pine);border-radius:8px}
 .result-footer {color:var(--muted);line-height:1.5;margin:20px 0 0}
 .footer {display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;padding-top:38px;padding-bottom:25px}
+@media (min-width:911px) and (max-width:1140px) {
+  .course-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .course-card:first-child,.course-card:last-child {grid-column:1/-1}
+}
 @media (max-width:910px) {.course-grid{grid-template-columns:1fr}.course-heading{padding:18px 20px}.course-body{padding:20px}.section-title{align-items:center}.hero-copy{padding-block:40px 30px}}
 @media (max-width:620px) {.shell{padding-inline:16px}.hero-inner{padding-top:18px;padding-bottom:18px}.hero-copy{padding-block:35px 29px}.hero-copy>p:last-child{font-size:16px}.mobile-break{display:initial}.phase-panel{padding:15px;align-items:start;flex-direction:column;gap:12px}.deadline{text-align:left;white-space:normal}.deadline strong{font-size:19px}.timeline{gap:7px;padding:19px 0;align-items:start}.step{flex-direction:column;align-items:flex-start;gap:6px}.step strong{font-size:14px}.step small{font-size:13px}.step-circle{width:30px;height:30px;font-size:14px}.section-title{margin:26px 0 18px;align-items:start;flex-direction:column;gap:10px}.counter{font-size:13px}.course-grid{gap:14px}.course-body{padding:16px}.course-heading{padding:16px}.auth-card{grid-template-columns:1fr;margin-top:24px;padding:22px;gap:24px}.auth-form{gap:8px}.save-panel{display:block;padding:18px}.save-panel .button{width:100%;margin-top:16px}.footer{flex-direction:column;padding-top:28px;gap:6px}.logout span{max-width:90px}.brand{font-size:13px;gap:6px}.brand svg{width:25px}.masthead{gap:6px}.logout{gap:6px}}
 @media (prefers-reduced-motion:reduce) {*{scroll-behavior:auto!important}}

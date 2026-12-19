@@ -27,3 +27,16 @@ if (deadlineEl) {
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', tick);
 }
+
+const sideChoices = [...document.querySelectorAll('input[name="vote_sides[]"]')];
+const sideCount = document.getElementById('side-choice-count');
+if (sideChoices.length && sideCount) {
+  const maxSides = 2;
+  function updateSideChoices() {
+    const checked = sideChoices.filter(input => input.checked).length;
+    sideCount.textContent = checked + ' von ' + maxSides + ' gewählt';
+    sideChoices.forEach(input => { input.disabled = checked >= maxSides && !input.checked; });
+  }
+  sideChoices.forEach(input => input.addEventListener('change', updateSideChoices));
+  updateSideChoices();
+}
