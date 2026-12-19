@@ -359,7 +359,7 @@ $deadline = $stage[2];
         <?php elseif ($course === 'sides'): ?><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h30c-1 8-6 13-15 13S6 29 5 21ZM13 35h14M11 18c1-5 5-7 9-5 3-5 9-4 12 1M20 13c-2-5 0-8 7-9-1 5-3 8-7 9Z"/></svg>
         <?php else: ?><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16 19 8l16 8-16 7L5 16Zm0 0v13l14 7 16-8V16M19 23v13M5 23l14 7 16-8M19 8V5m0 0c-3-1-3-3 0-5"/></svg><?php endif; ?>
         </span>
-        <div><h3><?=h($label)?></h3><?php if ($course === 'sides' && $current === 'voting'): ?><p id="side-choice-count" aria-live="polite"><?=count(selectedIds($ownVotes['sides'] ?? []))?> von <?=SIDE_VOTE_LIMIT?> gewählt</p><?php endif; ?></div>
+        <div><h3><?=h($label)?></h3><?php if ($course === 'sides'): ?><p>Hauptgericht</p><?php endif; ?><?php if ($course === 'sides' && $current === 'voting'): ?><p id="side-choice-count" aria-live="polite"><?=count(selectedIds($ownVotes['sides'] ?? []))?> von <?=SIDE_VOTE_LIMIT?> gewählt</p><?php endif; ?></div>
       </header>
       <div class="course-body">
       <?php if (!$items && $current !== 'proposals'): ?><p class="empty"><?=$course === 'sides' ? 'Keine Beilagen vorgeschlagen.' : 'Keine Vorschläge für diesen Gang.'?></p><?php endif; ?>
